@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My To-do List</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #20233a;
+            --muted: #777b91;
+            --purple: #6d5ce8;
+            --line: #ececf4;
+            --paper: #ffffff;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 48px 20px;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 12% 12%, #e8e4ff 0, transparent 30%),
+                radial-gradient(circle at 90% 85%, #dff7f0 0, transparent 28%),
+                #f7f7fc;
+            background-attachment: fixed;
+            background-size: cover;
+            font-family: Inter, "Segoe UI", sans-serif;
+        }
+
+        .app {
+            width: min(100%, 720px);
+            margin: 0 auto;
+            animation: arrive 550ms ease-out both;
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: var(--purple);
+            font-size: .75rem;
+            font-weight: 800;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2.2rem, 7vw, 3.5rem);
+            letter-spacing: -.055em;
+        }
+
+        .subtitle { margin: 10px 0 26px; color: var(--muted); }
+
+        .panel {
+            overflow: hidden;
+            border: 1px solid rgba(230, 230, 242, .9);
+            border-radius: 22px;
+            background: rgba(255, 255, 255, .92);
+            box-shadow: 0 22px 65px rgba(48, 43, 101, .10);
+        }
+
+        .summary {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 22px 26px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .summary strong { font-size: 1.05rem; }
+        .summary span { color: var(--muted); font-size: .9rem; }
+
+        .form {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            padding: 20px 26px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .form input, .form textarea, .form select {
+            width: 100%;
+            border: 1px solid #e5e5ef;
+            border-radius: 12px;
+            outline: none;
+            background: #fbfbfe;
+            font: inherit;
+        }
+
+        .form input { grid-column: 1 / -1; padding: 13px 15px; }
+        .form textarea {
+            grid-column: 1 / -1;
+            min-height: 68px;
+            padding: 12px 15px;
+            resize: vertical;
+        }
+
+        .form-field { grid-column: 1 / -1; display: grid; gap: 7px; }
+        .form-field label { color: var(--muted); font-size: .85rem; font-weight: 650; }
+        .form-field .helptext { color: var(--muted); font-size: .8rem; }
+        .field-errors { margin: 0; color: #b42345; font-size: .85rem; }
+
+        .form input:focus, .form textarea:focus, .form select:focus {
+            border-color: var(--purple);
+            box-shadow: 0 0 0 3px rgba(109, 92, 232, .12);
+        }
+
+        button {
+            border: 0;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .add-button {
+            grid-column: 2;
+            padding: 12px 18px;
+            border-radius: 11px;
+            color: white;
+            background: var(--purple);
+            font-weight: 700;
+            transition: transform 160ms ease, background 160ms ease;
+        }
+
+        .add-button:hover { transform: translateY(-2px); background: #5948d4; }
+
+        .error { grid-column: 1 / -1; margin: 0; color: #b42345; font-size: .9rem; }
+        .list { margin: 0; padding: 8px 26px; list-style: none; }
+        .task-disclosure > summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 17px 26px;
+            border-bottom: 1px solid var(--line);
+            color: var(--purple);
+            cursor: pointer;
+            font-weight: 700;
+            list-style: none;
+        }
+        .task-disclosure > summary::-webkit-details-marker { display: none; }
+        .task-disclosure > summary::after { content: "+"; font-size: 1.25rem; }
+        .task-disclosure[open] > summary::after { content: "−"; }
+        .task-disclosure > summary:hover { background: #faf9ff; }
+
+        .task {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 18px 0;
+            border-bottom: 1px solid var(--line);
+            animation: arrive 350ms ease-out both;
+        }
+
+        .task:last-child { border-bottom: 0; }
+
+        .check-button {
+            display: grid;
+            flex: 0 0 24px;
+            width: 24px;
+            height: 24px;
+            place-items: center;
+            border: 2px solid #d5d4e3;
+            border-radius: 50%;
+            color: white;
+            background: white;
+            transition: transform 180ms ease, background 180ms ease;
+        }
+
+        .check-button:hover { transform: scale(1.12); }
+        .task.done .check-button { border-color: #48b99a; background: #48b99a; }
+        .task.done .check-button::after { content: "✓"; font-size: .8rem; }
+        .task-copy { flex: 1; min-width: 0; }
+        .task-title { margin: 1px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+        .task-description {
+            max-height: 0;
+            margin: 0;
+            overflow: hidden;
+            color: var(--muted);
+            font-size: .92rem;
+            opacity: 0;
+            white-space: pre-wrap;
+            transition: max-height 180ms ease, margin 180ms ease, opacity 180ms ease;
+        }
+        .task:hover .task-description,
+        .task:focus-within .task-description {
+            max-height: 120px;
+            margin-top: 6px;
+            opacity: 1;
+        }
+        .task.done .task-title { color: #999bad; text-decoration: line-through; }
+        .priority {
+            display: inline-block;
+            margin-top: 7px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: .75rem;
+            font-weight: 700;
+        }
+        .priority-low { color: #39745e; background: #e6f5ee; }
+        .priority-medium { color: #8b641c; background: #fff3d8; }
+        .priority-high { color: #a53d52; background: #ffeaee; }
+
+        .delete-button {
+            padding: 5px 8px;
+            border-radius: 8px;
+            color: #9294a6;
+            background: transparent;
+        }
+
+        .delete-button:hover { color: #b42345; background: #fff0f2; }
+        .edit-link { padding: 5px 8px; border-radius: 8px; color: var(--purple); text-decoration: none; }
+        .edit-link:hover { background: #f0eeff; }
+
+        .empty {
+            padding: 34px 20px 38px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .empty-icon { display: block; margin-bottom: 8px; font-size: 2rem; }
+
+        @keyframes arrive {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 520px) {
+            body { padding: 30px 14px; }
+            .summary, .form { padding-right: 18px; padding-left: 18px; }
+            .list { padding-right: 18px; padding-left: 18px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="app">
+        <p class="eyebrow">A little more focus</p>
+        <h1>My to-do list<span aria-hidden="true">.</span></h1>
+        <p class="subtitle">Make space for what matters, one task at a time.</p>
+
+        <section class="panel" aria-label="To-do list">
+            <header class="summary">
+                <strong>Today’s tasks</strong>
+                <span>{{ remaining_count }} left · {{ completed_count }} done</span>
+            </header>
+
+            <form class="form" action="{% url 'create_task' %}" method="post">
+                {% csrf_token %}
+                {% for field in task_form %}
+                    <div class="form-field">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% for error in field.errors %}<p class="field-errors" role="alert">{{ error }}</p>{% endfor %}
+                    </div>
+                {% endfor %}
+                <button class="add-button" type="submit">Add task <span aria-hidden="true">＋</span></button>
+            </form>
+
+            {% if tasks %}
+                <details class="task-disclosure">
+                    <summary>
+                        <span>Show tasks</span>
+                        <span>{{ total_count }} total</span>
+                    </summary>
+                <ul class="list">
+                    {% for task in tasks %}
+                        <li class="task{% if task.completed %} done{% endif %}">
+                            <form action="{% url 'toggle_task' task.pk %}" method="post" aria-label="{% if task.completed %}Mark {{ task.title }} incomplete{% else %}Complete {{ task.title }}{% endif %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="task_id" value="{{ task.pk }}">
+                                <button class="check-button" type="submit" aria-label="Toggle completion"></button>
+                            </form>
+                            <div class="task-copy">
+                                <p class="task-title">{{ task.title }}</p>
+                                {% if task.description %}<p class="task-description">{{ task.description }}</p>{% endif %}
+                                {% if task.due_date %}<p class="task-description">Due {{ task.due_date|date:"M j, Y" }}</p>{% endif %}
+                                <span class="priority priority-{{ task.priority }}">{{ task.get_priority_display }} priority</span>
+                            </div>
+                            <a class="edit-link" href="{% url 'update_task' task.pk %}">Edit</a>
+                            <form action="{% url 'delete_task' task.pk %}" method="post" onsubmit="return confirm('Delete this task?');">
+                                {% csrf_token %}
+                                <button class="delete-button" type="submit" aria-label="Delete {{ task.title }}">Delete</button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+                </details>
+            {% else %}
+                <div class="empty">
+                    <span class="empty-icon" aria-hidden="true">✦</span>
+                    Your list is clear. Add a task to get started.
+                </div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Edit task · My To-do List</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            padding: 48px 20px;
+            color: #20233a;
+            background: #f7f7fc;
+            font-family: Inter, "Segoe UI", sans-serif;
+        }
+        main {
+            width: min(100%, 620px);
+            margin: 0 auto;
+            padding: 30px;
+            border: 1px solid #ececf4;
+            border-radius: 20px;
+            background: #fff;
+            box-shadow: 0 22px 65px rgba(48, 43, 101, .10);
+        }
+        h1 { margin: 0 0 22px; letter-spacing: -.04em; }
+        .field { display: grid; gap: 7px; margin-bottom: 16px; }
+        label { color: #777b91; font-size: .9rem; font-weight: 650; }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #e5e5ef;
+            border-radius: 11px;
+            background: #fbfbfe;
+            font: inherit;
+        }
+        textarea { min-height: 100px; resize: vertical; }
+        .errors { margin: 0; color: #b42345; font-size: .88rem; }
+        .actions { display: flex; align-items: center; gap: 16px; margin-top: 22px; }
+        button {
+            padding: 12px 18px;
+            border: 0;
+            border-radius: 11px;
+            color: white;
+            background: #6d5ce8;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        a { color: #6d5ce8; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Edit task</h1>
+        <form method="post">
+            {% csrf_token %}
+            {% for field in task_form %}
+                <div class="field">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% for error in field.errors %}<p class="errors" role="alert">{{ error }}</p>{% endfor %}
+                </div>
+            {% endfor %}
+            <div class="actions">
+                <button type="submit">Save changes</button>
+                <a href="{% url 'todo_list' %}">Cancel</a>
+            </div>
+        </form>
+    </main>
+</body>
+</html>
